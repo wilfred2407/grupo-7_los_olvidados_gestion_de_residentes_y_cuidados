@@ -53,7 +53,7 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
 
     host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
     port=4000,
-    user="TU_USUARIO.root",
+    user="blwb0gm9ri14u7s5jq6z",
     password="TU_CONTRASEÑA",
     database="hogar_san_ramon"
     

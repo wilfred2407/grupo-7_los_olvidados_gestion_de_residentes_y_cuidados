@@ -54,7 +54,7 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
     host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
     port=4000,
     user="blwb0gm9ri14u7s5jq6z",
-    password="TU_CONTRASEÑA",
+    password="KMI8U5Zu9Q3fadMcamOb",
     database="hogar_san_ramon"
     
 
@@ -245,7 +245,7 @@ import mysql.connector
 
 | Código | Qué hace |
 |---|---|
-| `con = mysql.connector.connect(`<br>`host="localhost", user="root",`<br>`password="...",`<br>`database="hogar_san_ramon")` | Se conecta a MySQL y guarda la conexión en la variable `con`.<br><br>`host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com"`: MySQL está en la nube TiDB CLOUD.<br>`user="blwb0gm9ri14u7s5jq6z"`: el usuario administrador de MySQL.<br>`password`: ***************** .<br>`database`:"hogar_san_ramon". |
+| `con = mysql.connector.connect(`<br>`host="localhost", user="root",`<br>`password="...",`<br>`database="hogar_san_ramon")` | Se conecta a MySQL y guarda la conexión en la variable `con`.<br><br>`host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com"`: MySQL está en la nube TiDB CLOUD.<br>`user="blwb0gm9ri14u7s5jq6z"`: el usuario administrador de MySQL.<br>`password`: "KMI8U5Zu9Q3fadMcamOb" .<br>`database`:"hogar_san_ramon". |
 | `cursor = con.cursor()` | Crea el cursor. Es como un mensajero: lleva las órdenes (SQL) a MySQL y trae las respuestas. |
 
 ##  Cómo se usa

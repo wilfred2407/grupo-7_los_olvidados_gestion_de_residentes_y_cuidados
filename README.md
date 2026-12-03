@@ -443,9 +443,15 @@ Cómo se relaciona con el SQL:
 10 tablas: `rol`, `cargo`, `habitacion`, `personal`, `usuario`, `residente`, `plan_atencion`,
 `cuidado`, `turno` y `asistencia`. `cargo`, `rol` y `habitacion` son tablas aparte (normalización);
 `usuario` se relaciona 1 a 1 con `personal`, y `asistencia` 1 a 1 con `turno`.
-Los detalles de cada restricción están como comentarios en `sql_corregido`.
+Los detalles de cada restricción están como comentarios en `sql_corregido`
 
-## 6. Comandos utilizados
+## 6. Vinculación con la nube y la base de datos
+
+una vez creada la base de datos lo vinculamos a la nube mediante una pagina web primero buscamos en el navegador la pagina de TiDB Cloud donde iniciaremos sesión con una 
+cuenta elegimos de donde será nuestra base de datos o a que servidor se va vincular escogimos el mas cercano una ves escogido nos dio el puerto el hostname el usuario y
+la contraseña para poder ingresar a la base de datos
+
+## 7. Comandos utilizados
 
 ### En la terminal
 
@@ -502,7 +508,7 @@ Los datos se envían con parámetros (`%s`), no pegados al texto de la consulta,
 | `tkinter`: `Tk`, `Frame`, `Label`, `Entry`, `Button`, `Text`, `messagebox` | Ventanas, formularios, botones, cuadro de resultados y mensajes. |
 | `tkinter.ttk`: `Notebook`, `Treeview`, `Combobox`, `Scrollbar` | Pestañas, tablas, listas desplegables y barra de desplazamiento. |
 
-## 7. Limitaciones
+## 8. Limitaciones
 
 - Los datos de personal, turnos y asistencia del documento matemático son ejemplos inventados.
 - La base de datos gratuita puede tardar o fallar; si no conecta, el login muestra "No se pudo conectar".

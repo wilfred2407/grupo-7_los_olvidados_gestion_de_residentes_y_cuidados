@@ -245,7 +245,7 @@ import mysql.connector
 
 | Código | Qué hace |
 |---|---|
-| `con = mysql.connector.connect(`<br>`host="localhost", user="root",`<br>`password="...",`<br>`database="hogar_san_ramon")` | Se conecta a MySQL y guarda la conexión en la variable `con`.<br><br>`host="sql10.freesqldatabase.com"`: MySQL está en esta misma computadora.<br>`user="sql10841006"`: el usuario administrador de MySQL.<br>`password`: mymKMsTsga .<br>`database`: sql10841006. |
+| `con = mysql.connector.connect(`<br>`host="localhost", user="root",`<br>`password="...",`<br>`database="hogar_san_ramon")` | Se conecta a MySQL y guarda la conexión en la variable `con`.<br><br>`host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com"`: MySQL está en la nube TiDB CLOUD.<br>`user="blwb0gm9ri14u7s5jq6z"`: el usuario administrador de MySQL.<br>`password`: ***************** .<br>`database`:"hogar_san_ramon". |
 | `cursor = con.cursor()` | Crea el cursor. Es como un mensajero: lleva las órdenes (SQL) a MySQL y trae las respuestas. |
 
 ##  Cómo se usa

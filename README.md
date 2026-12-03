@@ -130,7 +130,7 @@ python --version
 
 *Paso 5:* Presionar Install.
 
-## 6. Instalación de MySQL Connector
+## 3. Instalación de MySQL Connector
 
 *Paso 1:* Abrir Visual Studio Code.
 

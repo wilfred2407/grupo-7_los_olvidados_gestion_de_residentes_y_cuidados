@@ -201,6 +201,8 @@ import mysql.connector
 ### 1.Login
 Se pide usuario y contraseña. La contraseña se guarda en la base el programa encripta lo que escribe el usuario de la misma forma y
 compara. Si el usuario está inactivo no puede entrar.
+# Usuario: admin
+# Contraseña: admin1234
 
 ### Pestañas
 Al entrar aparece una ventana con estas pestañas:

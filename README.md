@@ -61,7 +61,7 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
 |PASO 2:| USAR LA CONSULTA SQL 
 Al entrar a la base de datos hay que colocar el siguiente comando para usar la base de datos
 
-  USE hogar_san_ramon;
+  USE blwb0gm9ri14u7s5jq6z;
 
 |PASO 3:| COMPROBAR LA ESTRUCTURA DE LAS TABLAS
 comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos dio el resultado con las 3 normas Y podemos ver la las 10 tablas que son:
@@ -81,19 +81,13 @@ comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos
 | habitacion       | PK id_habitacion,numero                                                    |
 
 
-|PASO 4:| EJECUCION DEL CODIGO SQL Y COMPROVACION DE LAS TABLAS       
-una vez realizado la creación pasamos ala ejecución y comprobación si se ejecuto correctamente los comandos que reali8zamos con los siguiente
-escogemos la tabla completa y apretamos las teclas "ctrl" y "enter" una es eso esperamos la confirmación si se ejecuto correctamente y seleccionamos con los siguiente comando 
-
-select * from cuidado;
-
-y utilizamos el procedimiento con cada tabla   
+|PASO 4:| EJECUCION DEL CODIGO SQL Y COMPROBACIÓN DE LAS TABLAS       
+una vez realizado la creación pasamos ala ejecución y comprobación si se ejecuto correctamente los comandos que realizamos con los siguiente podemos ver todo en general en schemas refrescando y ahi podremos ver las tablas creadas.
 
 |PASO 5:| INSERTAR DATOS DE PRUEBA Y CONSULTA LO DATOS GUARDADOS      
-insertamos algunos datos de prueba para ver si funciona y lo logramos con éxito con las restricciones que tiene Y se guardo correctamente en la base de datos
+insertamos algunos datos de prueba para ver si funciona y lo logramos con éxito con las restricciones que tiene Y se guardo correctamente en la base de datos.
+para ver también podemos utilizar lo que es el select * from (nombre de la tabla). 
          
-
-
 segundo realizamos es buscar las librerías y lo conectamos y lo vinculamos con python y podemos ver en la siguiente tabla las librerías que realizamos y que hace son 
 
 | Código | Qué hace |

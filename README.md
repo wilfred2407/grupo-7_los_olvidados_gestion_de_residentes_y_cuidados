@@ -196,13 +196,13 @@ import mysql.connector
 | `con = mysql.connector.connect(`<br>`host="localhost", user="root",`<br>`password="...",`<br>`database="hogar_san_ramon")` | Se conecta a MySQL y guarda la conexión en la variable `con`.<br><br>`host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com"`: MySQL está en la nube TiDB CLOUD.<br>`user="TU USUARIO"`: el usuario administrador de MySQL.<br>`password`: "*************" .<br>`database`:"hogar_san_ramon". |
 | `cursor = con.cursor()` | Crea el cursor. Es como un mensajero: lleva las órdenes (SQL) a MySQL y trae las respuestas. |
 
-##  Cómo se usa
+# Cómo se usa
 
 ### 1.Login
 Se pide usuario y contraseña. La contraseña se guarda en la base el programa encripta lo que escribe el usuario de la misma forma y
 compara. Si el usuario está inactivo no puede entrar.
-# Usuario: admin
-# Contraseña: admin1234
+## Usuario: admin
+## Contraseña: admin1234
 
 ### Pestañas
 Al entrar aparece una ventana con estas pestañas:

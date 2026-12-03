@@ -154,7 +154,7 @@ import mysql.connector
 
 *Paso 7:* Ejecutar el archivo para comprobar que la librería se importó correctamente.
 
-## 7. Conexión de Python con MySQL
+## 4. Conexión de Python con MySQL
 
 *Paso 1:* Abrir el archivo de Python del proyecto.
 

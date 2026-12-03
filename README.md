@@ -58,27 +58,15 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
     database="hogar_san_ramon"
     
 
-|PASO 2:| CREAR UNA NUEVA CONSULTA SQL
-tenemos que crear la base de datos que vamos a utilizar luego tenemos que usar la base de datos con los siguientes comandos
+|PASO 2:| USAR LA CONSULTA SQL 
+Al entrar a la base de datos hay que colocar el siguiente comando para usar la base de datos
 
-  CREATE DATABASE hogar_san_ramon
   USE hogar_san_ramon;
 
 |PASO 3:| COMPROBAR LA ESTRUCTURA DE LAS TABLAS
-comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos dio el resultado con las 3 normas
-|PASO 4:| CREAR 10 TABLAS 
-para crear las 10 tablas vimos las tablas necesitarais que vamos a utilizar en la base de datos con sus respectivos atributos y a cada tabla la relacionamos con otra y con sus claves foraneas como:
+comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos dio el resultado con las 3 normas Y podemos ver la las 10 tablas que son:
 
-id_residente int primary key auto_increment,
-ci_residente varchar (11) not null unique,
-nombres varchar (40) not null,
-apellidos varchar (30) not null,
-fecha_nac date not null,
-id_habitacion int not null,
-foreign key (id_habitacion) references habitacion (id_habitacion)
-);
 
-con el ejemplo que mostramos realizamos las 10 tablas 
 |tablas       |atributos                                                                        |
 |-------------|---------------------------------------------------------------------------------|
 | cuidado          | PK id_cuidado,descripcion,horario,FK id_personal,FK id_residente           |  
@@ -93,7 +81,7 @@ con el ejemplo que mostramos realizamos las 10 tablas
 | habitacion       | PK id_habitacion,numero                                                    |
 
 
-|PASO 5:| EJECUCION DEL CODIGO SQL Y COMPROVACION DE LAS TABLAS       
+|PASO 4:| EJECUCION DEL CODIGO SQL Y COMPROVACION DE LAS TABLAS       
 una vez realizado la creación pasamos ala ejecución y comprobación si se ejecuto correctamente los comandos que reali8zamos con los siguiente
 escogemos la tabla completa y apretamos las teclas "ctrl" y "enter" una es eso esperamos la confirmación si se ejecuto correctamente y seleccionamos con los siguiente comando 
 
@@ -101,7 +89,7 @@ select * from cuidado;
 
 y utilizamos el procedimiento con cada tabla   
 
-|PASO 6:| INSERTAR DATOS DE PRUEBA Y CONSULTA LO DATOS GUARDADOS      
+|PASO 5:| INSERTAR DATOS DE PRUEBA Y CONSULTA LO DATOS GUARDADOS      
 insertamos algunos datos de prueba para ver si funciona y lo logramos con éxito con las restricciones que tiene Y se guardo correctamente en la base de datos
          
 

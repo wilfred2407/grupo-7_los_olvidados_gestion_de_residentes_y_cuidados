@@ -130,58 +130,6 @@ python --version
 
 *Paso 5:* Presionar Install.
 
-## 3. Librería Tkinter
-
-*Paso 1:* Abrir Visual Studio Code.
-
-*Paso 2:* Crear un archivo con extensión .py.
-
-*Paso 3:* Escribir el siguiente código:
-
-python
-import tkinter as tk
-
-
-*Paso 4:* Ejecutar el archivo para comprobar que la librería funciona.
-
-*Paso 5:* Verificar que se pueda crear una ventana. Esta librería normalmente ya viene incluida con Python.
-
-## 4. Librería Messagebox
-
-*Paso 1:* Abrir el archivo de Python del proyecto.
-
-*Paso 2:* Escribir el siguiente código:
-
-python
-from tkinter import import messagebox
-
-
-*Paso 3:* Utilizar la instrucción para mostrar un mensaje:
-
-python
-messagebox.showinfo("Aviso", "Instalación correcta")
-
-
-*Paso 4:* Ejecutar el programa y comprobar que aparezca la ventana del mensaje.
-
-*Paso 5:* Verificar que funcione correctamente. No necesita instalación adicional porque forma parte de Tkinter.
-
-## 5. Librería Datetime
-
-*Paso 1:* Abrir el archivo de Python.
-
-*Paso 2:* Escribir el siguiente código:
-
-python
-from datetime import datetime
-
-
-*Paso 3:* Crear una variable para almacenar una fecha.
-
-*Paso 4:* Utilizar datetime.strptime() para comprobar el formato de la fecha.
-
-*Paso 5:* Ejecutar el programa y verificar que no aparezcan errores. Esta librería ya viene incluida con Python.
-
 ## 6. Instalación de MySQL Connector
 
 *Paso 1:* Abrir Visual Studio Code.

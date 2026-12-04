@@ -1,4 +1,4 @@
-# =====================================================================
+# ============================================================
 # Hogar San Ramón - Programa en Python (Tkinter + MySQL)
 # Va junto con la base de datos: base_de_datos_hogar_san_ramon.sql
 #
@@ -15,7 +15,7 @@
 #           Asistencia, Donaciones, Usuarios y Matemáticas.
 # Todas (menos Matemáticas) tienen: registrar, modificar, eliminar, mostrar y buscar.
 # El botón "Reportes" (abajo de las pestañas y en Matemáticas) abre las gráficas.
-# ======================================================================
+# ============================================================
 
 import tkinter as tk                       # tkinter: para hacer las ventanas
 from tkinter import ttk, messagebox        # ttk: tablas y listas desplegables; messagebox: mensajes
@@ -35,9 +35,9 @@ def conectar():
     return mysql.connector.connect(
         host="blwb0gm9ri14u7s5jq6z-mysql.services.clever-cloud.com",   # dirección del servidor
         port=3306,                                                     # puerto de MySQL
-        user="TU USUARIO",                                       # usuario de la base de datos
-        password="TU CONTRASEÑA",                               # contraseña de la base de datos
-        database="TU BASE DE DATOS",                               # nombre de la base de datos
+        user="u860a76ee6cz30lq",                                       # usuario de la base de datos
+        password="KMI8U5Zu9Q3fadMcamOb",                               # contraseña de la base de datos
+        database="blwb0gm9ri14u7s5jq6z",                               # nombre de la base de datos
         connection_timeout=10,                                         # espera máximo 10 segundos
         use_pure=True,
         ssl_disabled=True)
@@ -81,7 +81,7 @@ def mostrar_error(e):
         mensaje = "El dato relacionado (residente, personal, turno, etc.) no existe."
     elif codigo == 3819:                   # 3819 = no se cumplió un CHECK de la base de datos
         if "chk_residente_ci" in detalle:
-            mensaje = "El CI debe tener de 6 a 8 números seguidos de la extensión de 2 a 3 letras (ejemplo 1234567LP)."
+            mensaje = "El CI debe tener de 6 a 8 números. La extensión es opcional: 2 o 3 caracteres con al menos una letra (ejemplo 1234567 o 12345671A)."
         elif "chk_asistencia_minimo_6h" in detalle:
             mensaje = "Se trabajaron menos de 6 horas. Solo se permite con motivo (licencia, permiso o emergencia)."
         else:
@@ -136,9 +136,9 @@ def horas_entre(ingreso, salida):
 
 def validar_residente(v):
     ci, nombres, apellidos, fecha, habitacion, cama = v      # se separa la lista en variables
-    # CI: de 6 a 8 números + la extensión de 2 a 3 letras (ejemplo 1234567LP)
-    if not re.fullmatch(r"[0-9]{6,8}[A-Za-z]{2,3}", ci):
-        return "El CI debe tener de 6 a 8 números seguidos de la extensión de 2 a 3 letras (ejemplo 1234567LP)."
+    # CI: de 6 a 8 números; la extensión (complemento) es OPCIONAL: 2 o 3 caracteres con al menos una letra (1A, AB)
+    if not re.fullmatch(r"[0-9]{6,8}([A-Za-z][A-Za-z0-9]{1,2}|[0-9][A-Za-z][A-Za-z0-9]?|[0-9][0-9][A-Za-z])?", ci):
+        return "El CI debe tener de 6 a 8 números. La extensión es opcional: 2 o 3 caracteres con al menos una letra (ejemplo 1234567 o 12345671A)."
     if not 3 <= len(nombres) <= 40:
         return "Los nombres deben tener entre 3 y 40 caracteres."
     if not 3 <= len(apellidos) <= 30:
@@ -152,7 +152,7 @@ def validar_residente(v):
         return "La habitación debe ser un número entero entre 1 y 300."
     if cama == "":
         return "Elija la cama (a, b, c o d)."
-    return None                           
+    return None                            # None = no hay ningún error
 
 
 def leer_horarios(texto):
@@ -333,7 +333,7 @@ def preparar_cuidado(d):
 
 def preparar_residente(d):
     # la persona escribe el NÚMERO de la habitación (quinto campo), pero la base de datos guarda su id
-    d[0] = d[0].upper()                        # la extensión se guarda en mayúsculas (1234567lp -> 1234567LP)
+    d[0] = d[0].upper()                        # la extensión se guarda en mayúsculas (1234567ab -> 1234567AB)
     numero = int(d[4])
     ejecutar("insert ignore into habitacion (numero) values (%s)", (numero,))   # si esa habitación no existe, se crea
     filas = ejecutar("select id_habitacion from habitacion where numero = %s", (numero,), True)
@@ -1221,7 +1221,7 @@ def abrir_principal(id_personal):
 
     modulos["Residentes"] = crear_modulo(
         cuaderno, "Residentes",
-        [("CI (6 a 8 números + extensión de 2 a 3 letras)", "texto", None),
+        [("CI (6 a 8 números + extensión opcional, ej. 1A)", "texto", None),
          ("Nombres", "texto", None),
          ("Apellidos", "texto", None),
          ("Fecha nac. (AAAA-MM-DD)", "texto", None),
@@ -1412,13 +1412,13 @@ contenedor = tk.Frame(ventana_login, bg=FONDO)             # marco que agrupa to
 contenedor.place(relx=0.5, rely=0.5, anchor="center")
 
 # Imagen del abuelito: el archivo abuelito.png debe estar en la misma carpeta que este programa
-ruta_imagen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagen_login.png")
+ruta_imagen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "abuelito.png")
 try:
     foto = tk.PhotoImage(file=ruta_imagen)                 # Tkinter lee la imagen PNG
     etiqueta_foto = tk.Label(contenedor, image=foto, bg=FONDO)
     etiqueta_foto.pack(pady=(0, 10))                       # la pone arriba del login
 except tk.TclError:
-    pass                                                   
+    pass                                                   # si no encuentra la imagen, el login se muestra igual
 
 # Títulos
 tk.Label(contenedor, text="Hogar San Ramón", font=("Segoe UI", 24), bg=FONDO).pack()

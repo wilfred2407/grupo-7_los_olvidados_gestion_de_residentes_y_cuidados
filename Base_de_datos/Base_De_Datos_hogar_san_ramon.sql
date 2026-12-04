@@ -124,7 +124,7 @@ cama char (1) not null,
 foreign key (id_habitacion) references habitacion (id_habitacion),
 CONSTRAINT uq_residente_cama UNIQUE (id_habitacion, cama),
 CONSTRAINT chk_residente_cama CHECK (cama IN ('a', 'b', 'c', 'd')),
-CONSTRAINT chk_residente_ci CHECK (ci_residente REGEXP '^[0-9]{6,8}[A-Za-z]{2,3}$'),
+CONSTRAINT chk_residente_ci CHECK (ci_residente REGEXP '^[0-9]{6,8}([A-Za-z][A-Za-z0-9]{1,2}|[0-9][A-Za-z][A-Za-z0-9]?|[0-9][0-9][A-Za-z])?$'),
 CONSTRAINT chk_residente_nombres_largo CHECK (CHAR_LENGTH(TRIM(nombres)) >= 3),
 CONSTRAINT chk_residente_apellidos_largo CHECK (CHAR_LENGTH(TRIM(apellidos)) >= 3),
 CONSTRAINT chk_residente_fecha_nac CHECK (fecha_nac < '2000-01-01')

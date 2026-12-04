@@ -35,10 +35,8 @@ Sirve para administrar un albergue de adultos mayores: residentes, cuidados, pla
 personal, turnos de mañana/tarde/noche, asistencia y usuarios del sistema. Además incluye una
 pestaña de **Matemáticas** que analiza la cobertura de turnos y el reparto de horas del personal.
 
-Proyecto del grupo 7 "Los Olvidados" – Ingeniería de Sistemas e Innovación Digital,
-Universidad Privada Franz Tamayo, La Paz.
- y para correr el prototipo nesecitamos :
-
+ Para correr el prototipo nesecitamos :
+ 
 -python
 
 -MYSQL WORKBENCH 8.0 CE
@@ -46,6 +44,8 @@ Universidad Privada Franz Tamayo, La Paz.
 -libreria tkinder
 
 -visual studios code
+
+-conexion con base de datos al programa
 
 |PASO 1:| ABRIR MySQL WORKBENCH
 una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los datos necesarios que son :
@@ -98,7 +98,7 @@ segundo realizamos es buscar las librerías y lo conectamos y lo vinculamos con 
 | `from datetime import datetime` | Trae lo necesario para revisar si una fecha está bien escrita. |
 | `import mysql.connector` | Trae la librería que conecta Python con MySQL. |
 
-TUTORIAL: INSTALACIÓN DE LIBRERÍAS EN VISUAL STUDIO CODE Y REQUERIMIENTOS PARA EL FUNCIONAMIENTO DEL PROGRAMA.
+TUTORIAL: INSTALACIÓN DE LIBRERÍAS EN VISUAL STUDIO CODE Y LOS REQUERIMIENTOS PARA EL FUNCIONAMIENTO DEL PROGRAMA.
 
 ## 1. Instalación de Python
 

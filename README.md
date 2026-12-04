@@ -62,7 +62,7 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
 Al entrar a la base de datos hay que colocar el siguiente comando para usar la base de datos
 
   USE la base de datos;   -> la base de datos que brinda la plataforma de TiDB Cloud.
-Mas información sobre ello en el punto "##5". de la parte en como se usa.
+Mas información sobre ello en el punto "##6". de la parte en como se usa.
 
 
 |PASO 3:| COMPROBAR LA ESTRUCTURA DE LAS TABLAS
@@ -289,7 +289,7 @@ Los detalles de cada restricción están como comentarios en `sql_corregido`
 
 En el siguiente enlace se puede dirigir directamente a lo que es la plataforma de TidB Cloud donde que te pide correo y contraseña cuando eres nuevo y cuando pones tu correo y contraseña ya te brinda una base de datos. y es así como lo llevamos a MySQL para una nueva conexión y posteriormente lo podemos usar. 
 
-    git clone https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
+    https://auth.tidbcloud.com/login?state=hKFo2SBWWHVyV0I3OGpVSDMwekdrTl9GT3lkZ1VDdWtBZzh0V6FupWxvZ2luo3RpZNkgWVJmLXNFeDk4dzU5U3JheDhFSXYxTzA5SXI2eFJCelSjY2lk2SA2SVp0aENmbVJLSVBFblFTVDhhRGJ0TTdTR2RNbmlSbA&client=6IZthCfmRKIPEnQST8aDbtM7SGdMniRl&protocol=oauth2&response_type=token%20id_token&redirect_uri=https%3A%2F%2Ftidbcloud.com%2Fauth_redirect%3Fprev%3D%252F&scope=openid%20email&nonce=SvLYx24c37mZlhFQl53zCUHBT00b3L.a&auth0Client=eyJuYW1lIjoiYXV0aDAuanMiLCJ2ZXJzaW9uIjoiMTAuMy4wIn0%3D
    
 ## 7. Comandos utilizados
 

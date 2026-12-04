@@ -173,9 +173,10 @@ import mysql.connector
 | `cursor = con.cursor()` | Crea el cursor. Es como un mensajero: lleva las órdenes (SQL) a MySQL y trae las respuestas. |
 
 # Cómo se usa
+ AQUI LA CLONACION DE ELLO:
 
 
-    AQUI LA CLONACION DE ELLO: https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
+    https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
    
     
 

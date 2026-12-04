@@ -35,9 +35,9 @@ def conectar():
     return mysql.connector.connect(
         host="blwb0gm9ri14u7s5jq6z-mysql.services.clever-cloud.com",   # dirección del servidor
         port=3306,                                                     # puerto de MySQL
-        user="u860a76ee6cz30lq",                                       # usuario de la base de datos
-        password="KMI8U5Zu9Q3fadMcamOb",                               # contraseña de la base de datos
-        database="blwb0gm9ri14u7s5jq6z",                               # nombre de la base de datos
+        user="TU USUARIO",                                       # usuario de la base de datos
+        password="TU CONTRASEÑA",                               # contraseña de la base de datos
+        database="TU BASE DE DATOS",                               # nombre de la base de datos
         connection_timeout=10,                                         # espera máximo 10 segundos
         use_pure=True,
         ssl_disabled=True)

@@ -17,9 +17,9 @@ def conectar():
     opciones = dict(
         host="blwb0gm9ri14u7s5jq6z-mysql.services.clever-cloud.com",
         port=3306,
-        user="u860a76ee6cz30lq",
-        password="KMI8U5Zu9Q3fadMcamOb",
-        database="blwb0gm9ri14u7s5jq6z",
+        user="TU USUARIO",
+        password="***********",
+        database="TU BASE DE DATOS",
         connection_timeout=10,
         use_pure=True,
         ssl_disabled=True,)

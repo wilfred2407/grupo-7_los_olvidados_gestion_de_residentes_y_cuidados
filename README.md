@@ -61,7 +61,7 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
 |PASO 2:| USAR LA CONSULTA SQL 
 Al entrar a la base de datos hay que colocar el siguiente comando para usar la base de datos
 
-  USE blwb0gm9ri14u7s5jq6z;
+  USE la base de datos;
 
 |PASO 3:| COMPROBAR LA ESTRUCTURA DE LAS TABLAS
 comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos dio el resultado con las 3 normas Y podemos ver la las 10 tablas que son:

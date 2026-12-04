@@ -174,6 +174,14 @@ import mysql.connector
 
 # Cómo se usa
 
+
+    host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
+    port=4000,
+    user="TU USUARIO",
+    password="TU CONTRASEÑA",
+    database="hogar_san_ramon"
+    
+
 ### 1.Login
 Se pide usuario y contraseña. La contraseña se guarda en la base el programa encripta lo que escribe el usuario de la misma forma y
 compara. Si el usuario está inactivo no puede entrar.

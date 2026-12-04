@@ -98,7 +98,7 @@ segundo realizamos es buscar las librerías y lo conectamos y lo vinculamos con 
 | `from datetime import datetime` | Trae lo necesario para revisar si una fecha está bien escrita. |
 | `import mysql.connector` | Trae la librería que conecta Python con MySQL. |
 
-TUTORIAL: INSTALACIÓN DE LIBRERÍAS EN VISUAL STUDIO CODE
+TUTORIAL: INSTALACIÓN DE LIBRERÍAS EN VISUAL STUDIO CODE Y REQUERIMIENTOS PARA EL FUNCIONAMIENTO DEL PROGRAMA.
 
 ## 1. Instalación de Python
 
@@ -144,16 +144,6 @@ python -m pip install mysql-connector-python
 
 *Paso 4:* Presionar Enter y esperar a que termine la instalación.
 
-*Paso 5:* Crear o abrir un archivo de Python.
-
-*Paso 6:* Escribir el siguiente código:
-
-python
-import mysql.connector
-
-
-*Paso 7:* Ejecutar el archivo para comprobar que la librería se importó correctamente.
-
 ## 4. Conexión de Python con MySQL
 
 *Paso 1:* Abrir el archivo de Python del proyecto.
@@ -174,21 +164,7 @@ con = mysql.connector.connect(
     password="CONTRASEÑA",
     database="NOMBRE_DE_LA_BASE_DE_DATOS"
 )
-
-
-*Paso 4:* Colocar los datos correspondientes del servidor MySQL.
-
-*Paso 5:* Guardar la conexión en una variable llamada con.
-
-*Paso 6:* Crear el cursor mediante el siguiente código:
-
-python
-cursor = con.cursor()
-
-
-*Paso 7:* Ejecutar el programa y comprobar que la conexión con MySQL funcione correctamente
-
-tercero hay que hacerla vinculacion de mysql con python mediante el siquiente comando :
+Hay que hacer la vinculación de MySQL con Python mediante el siguiente comando :
 import mysql.connector
 
 | Código | Qué hace |

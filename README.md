@@ -179,7 +179,7 @@ import mysql.connector
     git clone https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
    
     
-Cabe recalcar que en la parte del código se debe cambiar los datos de usuario =, contraseña base de datos y así para que se pueda establecer la conexión correctamente.
+Cabe recalcar que en la parte del código para conexión base de datos y pyhton se debe cambiar los datos de usuario , contraseña base de datos y así para que se pueda establecer la conexión correctamente.
 ### 1.Login
 Se pide usuario y contraseña. La contraseña se guarda en la base el programa encripta lo que escribe el usuario de la misma forma y
 compara. Si el usuario está inactivo no puede entrar.

@@ -52,17 +52,17 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
 
 
     host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
-    port=4000,
+    port=3306,
     user="TU USUARIO",
     password="TU CONTRASEÑA",
-    database="hogar_san_ramon"
+    database="Algún nombre de base de datos" 
     
 
 |PASO 2:| USAR LA CONSULTA SQL 
 Al entrar a la base de datos hay que colocar el siguiente comando para usar la base de datos
 
-  USE la base de datos;
-
+  USE la base de datos; -> la base de datos que brinda la plataforma de TiDB Cloud.
+Mas información sobre ello en el punto "##5". de la parte en como se usa.
 |PASO 3:| COMPROBAR LA ESTRUCTURA DE LAS TABLAS
 comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos dio el resultado con las 3 normas Y podemos ver la las 10 tablas que son:
 
@@ -285,10 +285,10 @@ Los detalles de cada restricción están como comentarios en `sql_corregido`
 
 ## 6. Vinculación con la nube y la base de datos
 
-una vez creada la base de datos lo vinculamos a la nube mediante una pagina web primero buscamos en el navegador la pagina de TiDB Cloud donde iniciaremos sesión con una 
-cuenta elegimos de donde será nuestra base de datos o a que servidor se va vincular escogimos el mas cercano una ves escogido nos dio el puerto el hostname el usuario y
-la contraseña para poder ingresar a la base de datos
+En el siguiente enlace se puede dirigir directamente a lo que es la plataforma de TidB Cloud donde que te pide correo y contraseña cuando eres nuevo y cuando pones tu correo y contraseña ya te brinda una base de datos. y es así como lo llevamos a MySQL para una nueva conexión y posteriormente lo podemos usar. 
 
+    git clone https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
+   
 ## 7. Comandos utilizados
 
 ### En la terminal

@@ -1,4 +1,4 @@
-# ============================================================
+# =====================================================================
 # Hogar San Ramón - Programa en Python (Tkinter + MySQL)
 # Va junto con la base de datos: base_de_datos_hogar_san_ramon.sql
 #
@@ -15,7 +15,7 @@
 #           Asistencia, Donaciones, Usuarios y Matemáticas.
 # Todas (menos Matemáticas) tienen: registrar, modificar, eliminar, mostrar y buscar.
 # El botón "Reportes" (abajo de las pestañas y en Matemáticas) abre las gráficas.
-# ============================================================
+# ======================================================================
 
 import tkinter as tk                       # tkinter: para hacer las ventanas
 from tkinter import ttk, messagebox        # ttk: tablas y listas desplegables; messagebox: mensajes

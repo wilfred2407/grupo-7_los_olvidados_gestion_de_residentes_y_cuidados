@@ -1412,7 +1412,7 @@ contenedor = tk.Frame(ventana_login, bg=FONDO)             # marco que agrupa to
 contenedor.place(relx=0.5, rely=0.5, anchor="center")
 
 # Imagen del abuelito: el archivo abuelito.png debe estar en la misma carpeta que este programa
-ruta_imagen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "abuelito.png")
+ruta_imagen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagen_login.png")
 try:
     foto = tk.PhotoImage(file=ruta_imagen)                 # Tkinter lee la imagen PNG
     etiqueta_foto = tk.Label(contenedor, image=foto, bg=FONDO)

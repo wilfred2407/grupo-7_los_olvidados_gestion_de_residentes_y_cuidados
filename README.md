@@ -175,11 +175,8 @@ import mysql.connector
 # Cómo se usa
 
 
-    host="gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
-    port=4000,
-    user="TU USUARIO",
-    password="TU CONTRASEÑA",
-    database="hogar_san_ramon"
+    AQUI LA CLONACION DE ELLO: https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
+   
     
 
 ### 1.Login

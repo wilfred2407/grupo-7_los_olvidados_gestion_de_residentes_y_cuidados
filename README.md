@@ -176,7 +176,7 @@ import mysql.connector
  AQUI LA CLONACION DE ELLO:
 
 
-    https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
+    git clone https://github.com/wilfred2407/grupo-7_los_olvidados_gestion_de_residentes_y_cuidados.git
    
     
 

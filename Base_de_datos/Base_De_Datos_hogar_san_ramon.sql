@@ -7,7 +7,7 @@
 -- =====================================================
 
 -- base de datos: hogar san ramon;
--- USE b1wb0gm9ri14u7s5jq6z;
+USE blwb0gm9ri14u7s5jq6z;
 
 
 

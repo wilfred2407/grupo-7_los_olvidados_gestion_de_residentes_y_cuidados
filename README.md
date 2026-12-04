@@ -61,8 +61,10 @@ una ves abrir el MYSQL WORKBENCH apretar colocar nuevo servidor y colocar los da
 |PASO 2:| USAR LA CONSULTA SQL 
 Al entrar a la base de datos hay que colocar el siguiente comando para usar la base de datos
 
-  USE la base de datos; -> la base de datos que brinda la plataforma de TiDB Cloud.
+  USE la base de datos;   -> la base de datos que brinda la plataforma de TiDB Cloud.
 Mas información sobre ello en el punto "##5". de la parte en como se usa.
+
+
 |PASO 3:| COMPROBAR LA ESTRUCTURA DE LAS TABLAS
 comprobamos la estructura de las tablas y la normalizamos con las 3 normas y nos dio el resultado con las 3 normas Y podemos ver la las 10 tablas que son:
 

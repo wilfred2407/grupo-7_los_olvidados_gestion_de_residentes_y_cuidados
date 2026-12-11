@@ -12,9 +12,11 @@
 #   7) PRINCIPAL ....... crea todas las pestañas del sistema
 #
 # Pestañas: Residentes, Cuidados, Plan de atención, Personal, Turnos, Asignación,
-#           Asistencia, Donaciones, Usuarios y Matemáticas.
-# Todas (menos Matemáticas) tienen: registrar, modificar, eliminar, mostrar y buscar.
-# El botón "Reportes" (abajo de las pestañas y en Matemáticas) abre las gráficas.
+#           Asistencia, Donaciones, Usuarios y Estadísticas.
+# Todas (menos Estadísticas) tienen: registrar, modificar, eliminar, mostrar y buscar.
+# El botón "Reportes" aparece SOLO en la pestaña Estadísticas y abre las gráficas.
+# En la ventana de Reportes también se puede DESCARGAR A EXCEL e IMPRIMIR el reporte.
+# Parte contable (Reportes): botón "Pagos del personal" = pago SEMANAL de 4 semanas seguidas y, al final, el TOTAL PAGO MENSUAL.
 # ============================================================
 
 import tkinter as tk                       # tkinter: para hacer las ventanas
@@ -25,6 +27,51 @@ import os                                  # para encontrar la carpeta del progr
 import re                                  # para revisar el formato del CI
 import math                                # para las gráficas (ángulos de la torta y escalas)
 from datetime import datetime, timedelta   # para trabajar con fechas y horas
+from tkinter import filedialog             # para la ventana "Guardar como"
+import tempfile                            # para la carpeta temporal (archivo que se manda a imprimir)
+try:
+    # openpyxl crea los archivos de Excel. Se instala con:  pip install openpyxl
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.chart import PieChart, BarChart, Reference
+    from openpyxl.chart.label import DataLabelList
+    from openpyxl.worksheet.properties import PageSetupProperties
+    HAY_EXCEL = True                       # True = openpyxl está instalado
+except ImportError:
+    HAY_EXCEL = False                      # False = no está instalado: el programa sigue funcionando, solo sin Excel
+
+
+# ============================================================
+# COLORES (negro, azul y celeste)
+# ============================================================
+NEGRO, AZUL, CELESTE = "#0B0F1A", "#1565C0", "#81D4FA"
+BEBE = "#CDEBFA"                           # celeste bebé para el fondo
+
+
+def pintar(v):
+    # se llama justo después de crear cada ventana principal
+    v.configure(bg=BEBE)
+    for clase in ("Frame", "Label", "Toplevel"):
+        v.option_add(f"*{clase}.background", BEBE)
+    v.option_add("*Label.foreground", NEGRO)
+    for opcion, color in (("background", AZUL), ("foreground", "white"),
+                          ("activeBackground", CELESTE), ("activeForeground", NEGRO)):
+        v.option_add(f"*Button.{opcion}", color)
+    for clase in ("Entry", "Text"):
+        v.option_add(f"*{clase}.background", "white")
+        v.option_add(f"*{clase}.foreground", NEGRO)
+    e = ttk.Style(v)
+    e.theme_use("clam")                    # este tema permite cambiar colores
+    e.configure("TNotebook", background=BEBE)
+    e.configure("TNotebook.Tab", background=AZUL, foreground="white", padding=(8, 4))
+    e.map("TNotebook.Tab", background=[("selected", NEGRO)], foreground=[("selected", "white")])
+    e.configure("Treeview", background="white", fieldbackground="white", foreground=NEGRO)
+    e.map("Treeview", background=[("selected", AZUL)], foreground=[("selected", "white")])
+    e.configure("Treeview.Heading", background=AZUL, foreground="white")
+    e.map("Treeview.Heading", background=[("active", AZUL)])
+    e.configure("TButton", background=AZUL, foreground="white")
+    e.map("TButton", background=[("active", CELESTE)], foreground=[("active", NEGRO)])
+    e.configure("TCombobox", fieldbackground="white", background=CELESTE)
 
 
 # ============================================================
@@ -35,9 +82,9 @@ def conectar():
     return mysql.connector.connect(
         host="blwb0gm9ri14u7s5jq6z-mysql.services.clever-cloud.com",   # dirección del servidor
         port=3306,                                                     # puerto de MySQL
-        user="u860a76ee6cz30lq",                                       # usuario de la base de datos
-        password="KMI8U5Zu9Q3fadMcamOb",                               # contraseña de la base de datos
-        database="blwb0gm9ri14u7s5jq6z",                               # nombre de la base de datos
+        user="TU USUARIO",                                       # usuario de la base de datos
+        password="TU CONTRASEÑA",                               # contraseña de la base de datos
+        database="TU BASE DE DATOS",                               # nombre de la base de datos
         connection_timeout=10,                                         # espera máximo 10 segundos
         use_pure=True,
         ssl_disabled=True)
@@ -146,8 +193,8 @@ def validar_residente(v):
     f = fecha_valida(fecha)
     if f is None:
         return "Fecha inválida. Use el formato AAAA-MM-DD."
-    if f >= datetime(2000, 1, 1):
-        return "La fecha de nacimiento debe ser anterior al 2000-01-01."
+    if f >= datetime(1951, 1, 1):
+        return "La fecha de nacimiento debe ser anterior al 1950-01-01."
     if not habitacion.isdigit() or not 1 <= int(habitacion) <= 300:     # isdigit: solo números
         return "La habitación debe ser un número entero entre 1 y 300."
     if cama == "":
@@ -635,18 +682,18 @@ def parte_porcentajes(edades, B, D):
     if total == 0:
         lineas.append("No hay residentes registrados.")
     else:
-        menos65 = 0
-        de65a79 = 0
-        de80 = 0
+        menos80 = 0
+        de80a96 = 0
+        de100 = 0
         for edad in edades:                                # se cuenta cuántos hay en cada grupo de edad
-            if edad < 65:
-                menos65 = menos65 + 1
-            elif edad < 80:
-                de65a79 = de65a79 + 1
+            if edad < 80:
+                menos80 = menos80 + 1
+            elif edad < 96:
+                de80a96 = de80a96 + 1
             else:
-                de80 = de80 + 1
+                de100 = de100 + 1
         lineas.append(f"Residentes por edad (total {total}): porcentaje = parte ÷ total × 100")
-        grupos = [("Menos de 65 años", menos65), ("65 a 79 años", de65a79), ("80 años o más", de80)]
+        grupos = [("Menos de 80 años", menos80), ("80 a 95 años", de80a96), ("95 años o más", de100)]
         for nombre, cantidad in grupos:
             lineas.append(f"   {nombre}: {cantidad} ÷ {total} × 100 = {cantidad / total * 100:.1f} %")
     # cobertura: cuántos turnos de la semana tienen a todas las personas requeridas
@@ -814,7 +861,7 @@ def calcular_matematicas(mate):
 
 def crear_pestana_matematicas(cuaderno):
     marco = tk.Frame(cuaderno, padx=10, pady=10)
-    cuaderno.add(marco, text="Matemáticas")
+    cuaderno.add(marco, text="Estadísticas")
     tk.Label(marco, text="Fecha de la semana (AAAA-MM-DD)").grid(row=0, column=0, sticky="w")
     ent_fecha = tk.Entry(marco, width=20)
     ent_fecha.grid(row=0, column=1, sticky="w", pady=2)
@@ -843,9 +890,9 @@ def crear_pestana_matematicas(cuaderno):
 # El botón "Reportes" abre una ventana con un botón por cada campo de matemáticas:
 #   Porcentajes | Matrices | Horas trabajadas | Promedio y derivada | Donaciones
 # Las gráficas se dibujan con el Canvas de Tkinter (no hace falta instalar nada más).
-# Solo LEE datos (select), igual que la pestaña Matemáticas.
+# Solo LEE datos (select), igual que la pestaña Estadísticas.
 # ============================================================
-COLORES = ["#4E79A7", "#F28E2B", "#59A14F", "#E15759", "#76B7B2", "#EDC948", "#B07AA1", "#9C755F"]
+COLORES = ["#1565C0", "#F28E2B", "#59A14F", "#E15759", "#76B7B2", "#EDC948", "#B07AA1", "#9C755F"]
 ANCHO_G = 860                                              # ancho del lienzo donde se dibuja
 ALTO_G = 480                                               # alto del lienzo (si hace falta más, aparece la barra)
 TEXTO = "#333333"
@@ -976,11 +1023,11 @@ def g_mapa(c, titulo, nombres, matriz, x0, y0, ancho_nombre, cw, ch, color_fn):
 def pagina_porcentajes(c, d):
     g_titulo(c, f"Porcentajes - semana del {d['lunes']} al {d['domingo']}")
     edades = d["edades"]
-    menos65 = len([e for e in edades if e < 65])
-    de65a79 = len([e for e in edades if 65 <= e < 80])
-    de80 = len([e for e in edades if e >= 80])
-    g_torta(c, "Residentes por grupo de edad", [("Menos de 65 años", menos65), ("65 a 79 años", de65a79),
-                                                ("80 años o más", de80)], 215, 185, 100)
+    menos80 = len([e for e in edades if e < 80])
+    de80a96 = len([e for e in edades if 80 <= e < 96])
+    de100 = len([e for e in edades if e >= 100])
+    g_torta(c, "Residentes por grupo de edad", [("Menos de 80 años", menos80), ("80 a 96 años", de80a96),
+                                                ("96 años o más", de100)], 215, 185, 100)
     B = d["B"]
     D = d["D"]
     if len(d["turnos"]) == 0:
@@ -1029,8 +1076,8 @@ def pagina_matrices(c, d):
                       font=("Segoe UI", 11), fill="#666666")
         return
     fin = g_mapa(c, "Matriz T (1 = tiene turno ese día)", nombres, T, 60, 320, 130, 38, 22,
-                 lambda v: ("#4E79A7", "white") if v == 1 else ("#EEEEEE", "#888888"))
-    g_leyenda(c, 520, 320, [("#4E79A7", "Tiene turno (1)"), ("#EEEEEE", "Sin turno (0)")])
+                 lambda v: ("#1565C0", "white") if v == 1 else ("#EEEEEE", "#888888"))
+    g_leyenda(c, 520, 320, [("#1565C0", "Tiene turno (1)"), ("#EEEEEE", "Sin turno (0)")])
     return fin + 30                                        # alto que necesita el lienzo
 
 
@@ -1091,7 +1138,7 @@ def pagina_derivada(c, d):
         h = h_min + (h_max - h_min) * k / 60
         puntos.append(px(h))
         puntos.append(pyf(f(h)))
-    c.create_line(*puntos, fill="#4E79A7", width=2)
+    c.create_line(*puntos, fill="#1565C0", width=2)
     c.create_line(px(promedio), y0, px(promedio), y0 + alto, fill="#E15759", dash=(6, 3), width=2)
     c.create_text(px(promedio) + 4, y0 + 8, text="mínimo: f'(h) = 0", anchor="w", font=("Segoe UI", 8, "bold"), fill="#E15759")
     for k in range(len(nombres)):
@@ -1103,9 +1150,9 @@ def pagina_derivada(c, d):
     # ---- derecha: la derivada f'(h) = 2·(h - promedio) de cada persona ----
     derivadas = [2 * (h - promedio) for h in totales]
     g_barras(c, "f'(h) = 2·(h - promedio)", nombres, [derivadas], 500, 90, 330, 290, "",
-             color_fn=lambda s, v: "#E15759" if v > 0 else "#4E79A7")
+             color_fn=lambda s, v: "#E15759" if v > 0 else "#1565C0")
     g_leyenda(c, 500, 430, [("#E15759", "f' > 0: trabaja más horas que el promedio"),
-                            ("#4E79A7", "f' < 0: trabaja menos horas que el promedio")])
+                            ("#1565C0", "f' < 0: trabaja menos horas que el promedio")])
     c.create_text(60, 440, text=f"Promedio = {promedio:.1f} h", anchor="w", font=("Segoe UI", 10), fill=TEXTO)
 
 
@@ -1122,10 +1169,641 @@ def pagina_donaciones(c, d):
     c.create_text(660, 400, text=f"Total del mes: Bs {total:.2f}", font=("Segoe UI", 10, "bold"), fill=TEXTO)
 
 
+# ------------------------------------------------------------
+# PARTE CONTABLE: PAGO AL PERSONAL (enfermeros/as y cuidadores/as) - SEMANAL Y MENSUAL
+# Se calcula con las HORAS REALMENTE TRABAJADAS (tabla asistencia), igual que la matriz H de Estadísticas.
+# Primero se calcula cada SEMANA (de lunes a domingo) por separado:
+#   sueldo base  = horas de la semana × pago por hora
+#   pago doble   = las horas de DOMINGO, de FERIADO y del turno de NOCHE se pagan el doble
+#                  (si coinciden dos casos, el recargo se paga una sola vez)
+#   extra        = horas dobles × pago por hora
+#   total semana = sueldo base + extra
+# Se guardan las horas y los montos de cada una de las 4 semanas seguidas (la semana de la fecha escrita en
+# Reportes y las 3 siguientes). Cuando pasan las 4 semanas se SUMAN y se obtiene el TOTAL PAGO MENSUAL.
+# Solo LEE datos (select), igual que el resto de Reportes.
+# ------------------------------------------------------------
+PAGO_ENFERMERO = 20                                        # Bs por hora de un enfermero/a
+PAGO_CUIDADOR = 14                                         # Bs por hora de un cuidador/a (3.300 ÷ 240 horas = 13,75, redondeado a 14)
+TURNO_NOCHE = "Noche"                                      # nombre del turno que se paga doble (el que está en la tabla turno)
+
+
+def bs(valor):
+    # escribe un monto como en Bolivia: 2.560,00 (punto para los miles y coma para los centavos)
+    texto = f"{valor:,.2f}"                                # 2,560.00
+    texto = texto.replace(",", "X")                        # 2X560.00
+    texto = texto.replace(".", ",")                        # 2X560,00
+    return texto.replace("X", ".")                         # 2.560,00
+
+
+SEMANAS_PAGO = 4                                           # el pago mensual junta 4 semanas seguidas
+
+
+def leer_pagos(lunes, texto_feriados):
+    # calcula el pago de cada enfermero/a y cuidador/a, semana por semana, durante 4 semanas seguidas.
+    # lunes = lunes de la primera semana.  Devuelve un diccionario con:
+    #   "semanas": lista de 4 (lunes, domingo)
+    #   "personas": una lista; cada persona es [nombre, cargo, pago por hora, datos de las 4 semanas]
+    #   y los datos de cada semana son [horas, sueldo base, extra dom/noche, extra feriado, total semana]
+    # (aquí se ALMACENAN las horas y los montos de cada semana para después sumarlos)
+    semanas = []
+    for k in range(SEMANAS_PAGO):
+        ini_sem = lunes + timedelta(days=7 * k)
+        semanas.append((ini_sem, ini_sem + timedelta(days=6)))
+    ultimo_dia = semanas[-1][1]
+    feriados = []                                          # fechas de los feriados de las 4 semanas
+    if texto_feriados != "":
+        for parte in texto_feriados.split(","):            # split corta el texto en cada coma
+            parte = parte.strip()
+            fer = fecha_valida(parte)                      # primero se prueba como AAAA-MM-DD
+            if fer is not None:
+                feriados.append(fer.date())
+                continue
+            encontrado = False
+            for anio in sorted({lunes.year, ultimo_dia.year}):   # si no, MM-DD (puede caer en dos años distintos)
+                fer = fecha_valida(str(anio) + "-" + parte)
+                if fer is not None:
+                    feriados.append(fer.date())
+                    encontrado = True
+            if not encontrado:
+                raise ValueError("Feriado inválido: " + parte + ". Escriba mes y día, por ejemplo 12-25 o 01-01, 05-01")
+    # los enfermeros/as primero y luego los cuidadores/as
+    personas = ejecutar("select p.id_personal, concat(p.nombres,' ',p.apellidos), c.nombre_cargo "
+                        "from personal p join cargo c on p.id_cargo = c.id_cargo "
+                        "where c.nombre_cargo in ('Enfermero/a', 'Cuidador/a') "
+                        "order by c.nombre_cargo desc, p.nombres", (), True)
+    # cada asistencia de las 4 semanas que ya tiene hora de salida, con sus horas trabajadas (el mod sirve si pasó de medianoche)
+    registros = ejecutar("select a.id_personal, a.fecha, t.nombre_turno, "
+                         "mod(time_to_sec(s.hora_salida) - time_to_sec(s.hora_ingreso) + 86400, 86400) / 3600 "
+                         "from asistencia s join asignacion_turno a on s.id_asignacion = a.id_asignacion "
+                         "join turno t on a.id_turno = t.id_turno "
+                         "where a.fecha between %s and %s and s.hora_salida is not null",
+                         (lunes, ultimo_dia), True)
+    resultado = []
+    for id_p, nombre, cargo in personas:
+        if cargo == "Enfermero/a":
+            pago_hora = PAGO_ENFERMERO
+        else:
+            pago_hora = PAGO_CUIDADOR
+        datos_semanas = []
+        for ini_sem, fin_sem in semanas:                   # una vuelta por cada semana
+            horas = 0                                      # todas las horas de la semana
+            horas_dom_noche = 0                            # horas de domingo o de noche (se pagan dobles)
+            horas_feriado = 0                              # horas de feriado que no son de domingo ni de noche
+            for id_r, fecha, turno, h in registros:
+                if id_r == id_p and ini_sem <= fecha <= fin_sem:    # solo esta persona y solo esta semana
+                    h = float(h)                           # float convierte el Decimal de MySQL en número
+                    horas = horas + h
+                    if fecha.weekday() == 6 or turno == TURNO_NOCHE:    # weekday: 6 = domingo
+                        horas_dom_noche = horas_dom_noche + h
+                    elif fecha in feriados:                # si ya es domingo o noche, el doble no se repite
+                        horas_feriado = horas_feriado + h
+            sueldo_base = horas * pago_hora
+            extra_dom_noche = horas_dom_noche * pago_hora
+            extra_feriado = horas_feriado * pago_hora
+            total = sueldo_base + extra_dom_noche + extra_feriado
+            datos_semanas.append([round(horas, 1), round(sueldo_base, 2), round(extra_dom_noche, 2),
+                                  round(extra_feriado, 2), round(total, 2)])
+        resultado.append([nombre, cargo, pago_hora, datos_semanas])
+    return {"semanas": semanas, "personas": resultado}
+
+
+def filas_semana(pagos, k):
+    # filas de la semana k (0 a 3): [nombre, cargo, horas, pago por hora, sueldo base, extra dom/noche, extra feriado, total]
+    filas = []
+    for nombre, cargo, pago_hora, sem in pagos["personas"]:
+        s = sem[k]
+        filas.append([nombre, cargo, s[0], pago_hora, s[1], s[2], s[3], s[4]])
+    return filas
+
+
+def sumar_columnas(filas):
+    # suma horas, sueldo base, extra dom/noche, extra feriado y total de una lista de filas (columnas 2, 4, 5, 6 y 7)
+    t = [0, 0, 0, 0, 0]
+    for f in filas:
+        t[0] = t[0] + f[2]
+        t[1] = t[1] + f[4]
+        t[2] = t[2] + f[5]
+        t[3] = t[3] + f[6]
+        t[4] = t[4] + f[7]
+    return [round(t[0], 1), round(t[1], 2), round(t[2], 2), round(t[3], 2), round(t[4], 2)]
+
+
+def resumen_mensual(pagos):
+    # suma las 4 semanas de cada persona. Cada fila: [nombre, cargo, monto s1, s2, s3, s4, horas del mes, total del mes]
+    filas = []
+    for nombre, cargo, pago_hora, sem in pagos["personas"]:
+        horas_mes = 0
+        total_mes = 0
+        montos = []
+        for s in sem:
+            horas_mes = horas_mes + s[0]
+            total_mes = total_mes + s[4]
+            montos.append(s[4])
+        filas.append([nombre, cargo] + montos + [round(horas_mes, 1), round(total_mes, 2)])
+    return filas
+
+
+def pagina_pagos(c, d, texto_feriados):
+    # gráfica de Reportes: 4 tablas semanales y al final el resumen con el TOTAL PAGO MENSUAL (c = lienzo, d = datos)
+    g_titulo(c, "Parte contable - Pago del personal (4 semanas = 1 mes)")
+    try:
+        pagos = leer_pagos(d["lunes"], texto_feriados)
+    except ValueError as e:                                # un feriado mal escrito
+        messagebox.showwarning("Validación", str(e))
+        return
+    except Exception as e:
+        mostrar_error(e)
+        return
+    if len(pagos["personas"]) == 0:
+        g_vacio(c, "No hay enfermeros/as ni cuidadores/as registrados en Personal.")
+        return
+    c.create_text(ANCHO_G / 2, 42, anchor="center", font=("Segoe UI", 9), fill="#555555",
+                  text="Periodo: del " + fecha_bo(pagos["semanas"][0][0]) + " al " + fecha_bo(pagos["semanas"][-1][1]))
+    # columnas de las tablas semanales: (título, posición horizontal, lado). "w" = texto a la izquierda y "e" = a la derecha
+    columnas = [("Persona", 15, "w"), ("Cargo", 205, "w"), ("Horas", 340, "e"), ("Bs/hora", 405, "e"),
+                ("Sueldo base", 500, "e"), ("Extra dom/noche", 615, "e"), ("Extra feriado", 725, "e"),
+                ("Total semana", 840, "e")]
+    y = 60
+    for k in range(SEMANAS_PAGO):
+        ini_sem, fin_sem = pagos["semanas"][k]
+        c.create_text(15, y, anchor="w", font=("Segoe UI", 10, "bold"), fill=TEXTO,
+                      text="SEMANA " + str(k + 1) + "  (" + fecha_bo(ini_sem) + " al " + fecha_bo(fin_sem) + ")")
+        y = y + 24
+        c.create_rectangle(8, y - 14, 852, y + 14, fill="#1565C0", outline="")     # franja azul de los títulos
+        for titulo, x, lado in columnas:
+            c.create_text(x, y, text=titulo, anchor=lado, font=("Segoe UI", 9, "bold"), fill="white")
+        filas = filas_semana(pagos, k)
+        for fila in filas:
+            y = y + 24
+            textos = [fila[0][:26], fila[1], f"{fila[2]:.1f}", str(fila[3]), bs(fila[4]), bs(fila[5]), bs(fila[6]), bs(fila[7])]
+            for j in range(8):
+                titulo, x, lado = columnas[j]
+                c.create_text(x, y, text=textos[j], anchor=lado, font=("Segoe UI", 9), fill=TEXTO)
+        t = sumar_columnas(filas)
+        y = y + 28
+        c.create_line(8, y - 14, 852, y - 14, fill=TEXTO)  # línea antes de la fila de totales
+        textos = ["TOTAL SEMANA " + str(k + 1), "", f"{t[0]:.1f}", "", bs(t[1]), bs(t[2]), bs(t[3]), bs(t[4])]
+        for j in range(8):
+            titulo, x, lado = columnas[j]
+            c.create_text(x, y, text=textos[j], anchor=lado, font=("Segoe UI", 9, "bold"), fill=TEXTO)
+        y = y + 50
+    # ---- resumen: se suman las 4 semanas ----
+    c.create_text(15, y, anchor="w", font=("Segoe UI", 11, "bold"), fill=TEXTO,
+                  text="RESUMEN: SUMA DE LAS 4 SEMANAS")
+    y = y + 26
+    col2 = [("Persona", 15, "w"), ("Cargo", 190, "w"), ("Semana 1", 360, "e"), ("Semana 2", 450, "e"),
+            ("Semana 3", 540, "e"), ("Semana 4", 630, "e"), ("Horas mes", 720, "e"), ("Total mes", 840, "e")]
+    c.create_rectangle(8, y - 14, 852, y + 14, fill="#1565C0", outline="")
+    for titulo, x, lado in col2:
+        c.create_text(x, y, text=titulo, anchor=lado, font=("Segoe UI", 9, "bold"), fill="white")
+    resumen = resumen_mensual(pagos)
+    tot = [0, 0, 0, 0, 0, 0]                               # monto s1, s2, s3, s4, horas del mes, total del mes
+    for fila in resumen:
+        y = y + 24
+        textos = [fila[0][:26], fila[1], bs(fila[2]), bs(fila[3]), bs(fila[4]), bs(fila[5]), f"{fila[6]:.1f}", bs(fila[7])]
+        for j in range(8):
+            titulo, x, lado = col2[j]
+            c.create_text(x, y, text=textos[j], anchor=lado, font=("Segoe UI", 9), fill=TEXTO)
+        for j in range(6):
+            tot[j] = tot[j] + fila[2 + j]
+    y = y + 28
+    c.create_line(8, y - 14, 852, y - 14, fill=TEXTO)
+    textos = ["TOTAL", "", bs(tot[0]), bs(tot[1]), bs(tot[2]), bs(tot[3]), f"{tot[4]:.1f}", bs(tot[5])]
+    for j in range(8):
+        titulo, x, lado = col2[j]
+        c.create_text(x, y, text=textos[j], anchor=lado, font=("Segoe UI", 9, "bold"), fill=TEXTO)
+    y = y + 45
+    c.create_text(15, y, text=f"TOTAL PAGO MENSUAL (4 semanas): Bs {bs(tot[5])}", anchor="w",
+                  font=("Segoe UI", 13, "bold"), fill=TEXTO)
+    explicacion = ["Sueldo base = horas de la semana × pago por hora (enfermeros/as Bs " + str(PAGO_ENFERMERO)
+                   + ", cuidadores/as Bs " + str(PAGO_CUIDADOR) + ").",
+                   "Se pagan dobles las horas de domingo, feriado y turno de noche (si coinciden dos casos, se paga una sola vez).",
+                   "Extra = horas dobles × pago por hora.     Total semana = sueldo base + extras.",
+                   "Total pago mensual = suma de las 4 semanas.     Solo cuentan las asistencias que ya tienen hora de salida."]
+    if texto_feriados == "":
+        explicacion.append("Feriados: ninguno.")
+    else:
+        explicacion.append("Feriados: " + texto_feriados)
+    for linea in explicacion:
+        y = y + 24
+        c.create_text(15, y, text=linea, anchor="w", font=("Segoe UI", 9), fill="#555555")
+    return y + 30                                          # alto que necesita el lienzo
+
+
+# ------------------------------------------------------------
+# EXCEL: DESCARGAR E IMPRIMIR EL REPORTE
+# En la ventana de Reportes hay dos botones:
+#   "Descargar Excel" -> guarda un archivo .xlsx con una hoja por cada campo de matemáticas
+#                        (Porcentajes, Matrices, Horas trabajadas, Promedio y derivada, Donaciones y Pagos semanales + total mensual)
+#   "Imprimir"        -> arma el mismo archivo y lo manda a la impresora
+# Se usa la librería openpyxl. Se instala una sola vez abriendo el CMD y escribiendo:  pip install openpyxl
+# Las fechas salen como en Bolivia (día/mes/año) y los montos en bolivianos (Bs).
+# Solo LEE datos (select), igual que el resto de Reportes.
+# ------------------------------------------------------------
+COLOR_ENCABEZADO = "4E79A7"                                # azul de los títulos de las tablas
+
+
+def fecha_bo(f):
+    # escribe la fecha como se usa en Bolivia: día/mes/año (ejemplo 01/12/2026)
+    return f.strftime("%d/%m/%Y")
+
+
+def poner_titulo(hoja, titulo, d):
+    # escribe el título y la semana en las dos primeras filas de la hoja
+    hoja["A1"] = titulo
+    hoja["A1"].font = Font(bold=True, size=14)             # letra negrita y grande
+    hoja["A2"] = "Hogar San Ramón - Semana del " + fecha_bo(d["lunes"]) + " al " + fecha_bo(d["domingo"])
+
+
+def poner_subtitulo(hoja, fila, texto):
+    # escribe un texto en negrita (el nombre de la tabla) en la columna A
+    hoja.cell(row=fila, column=1, value=texto).font = Font(bold=True)
+
+
+def poner_encabezado(hoja, fila, titulos):
+    # escribe la fila de títulos de las columnas: fondo azul y letra blanca
+    columna = 1
+    for texto in titulos:
+        celda = hoja.cell(row=fila, column=columna, value=texto)
+        celda.font = Font(bold=True, color="FFFFFF")
+        celda.fill = PatternFill(start_color=COLOR_ENCABEZADO, end_color=COLOR_ENCABEZADO, fill_type="solid")
+        celda.alignment = Alignment(horizontal="center")
+        columna = columna + 1
+
+
+def poner_fila(hoja, fila, valores, negrita=False):
+    # escribe una fila de datos: un valor en cada celda, de izquierda a derecha
+    columna = 1
+    for v in valores:
+        celda = hoja.cell(row=fila, column=columna, value=v)
+        if negrita:
+            celda.font = Font(bold=True)
+        columna = columna + 1
+
+
+def poner_tabla(hoja, fila, titulos, filas):
+    # escribe una tabla completa (títulos + datos) y devuelve la primera fila libre debajo de ella
+    poner_encabezado(hoja, fila, titulos)
+    fila = fila + 1
+    for valores in filas:
+        poner_fila(hoja, fila, valores)
+        fila = fila + 1
+    return fila
+
+
+def poner_matriz(hoja, fila, titulo, primera, nombres, matriz):
+    # escribe una matriz: una fila por nombre, una columna por día, y la suma de cada fila y de cada columna
+    poner_subtitulo(hoja, fila, titulo)
+    poner_encabezado(hoja, fila + 1, [primera] + DIAS + ["Suma"])
+    fila = fila + 2
+    sumas = [0] * 7                                        # suma de cada columna (cada día)
+    for nombre, valores in zip(nombres, matriz):
+        linea = [nombre]
+        for j in range(7):
+            linea.append(round(valores[j], 1))
+            sumas[j] = sumas[j] + valores[j]
+        linea.append(round(sum(valores), 1))               # suma de la fila
+        poner_fila(hoja, fila, linea)
+        fila = fila + 1
+    ultima = ["Suma"]                                      # última fila: suma de cada columna
+    for j in range(7):
+        ultima.append(round(sumas[j], 1))
+    ultima.append(round(sum(sumas), 1))
+    poner_fila(hoja, fila, ultima, True)
+    return fila + 2                                        # deja una fila vacía para la siguiente tabla
+
+
+def poner_grafico(hoja, tipo, titulo, fila_titulos, fila_final, donde):
+    # dibuja un gráfico de Excel con la tabla que está en las columnas A (nombres) y B (números)
+    # tipo = "torta" o "barras"; donde = celda donde se pone el gráfico (ejemplo "F4")
+    if tipo == "torta":
+        grafico = PieChart()
+        grafico.dataLabels = DataLabelList()               # para que muestre el porcentaje de cada parte
+        grafico.dataLabels.showPercent = True
+        grafico.dataLabels.showVal = False                 # sin el número
+        grafico.dataLabels.showCatName = False             # sin el nombre (ya está en la leyenda)
+        grafico.dataLabels.showSerName = False
+        grafico.dataLabels.showLeaderLines = False
+    else:
+        grafico = BarChart()
+        grafico.x_axis.delete = False                      # para que se vean los ejes en Excel
+        grafico.y_axis.delete = False
+    grafico.title = titulo
+    numeros = Reference(hoja, min_col=2, min_row=fila_titulos, max_row=fila_final)
+    nombres = Reference(hoja, min_col=1, min_row=fila_titulos + 1, max_row=fila_final)
+    grafico.add_data(numeros, titles_from_data=True)       # la primera celda de los números es el título
+    grafico.set_categories(nombres)
+    hoja.add_chart(grafico, donde)
+
+
+def ajustar_hoja(hoja, ancho=19):
+    # ancho de las columnas y configuración para imprimir
+    hoja.column_dimensions["A"].width = 30
+    for letra in "BCDEFGHI":
+        hoja.column_dimensions[letra].width = ancho
+    hoja.page_setup.orientation = "landscape"              # hoja horizontal
+    hoja.page_setup.fitToWidth = 1                         # todas las columnas entran en una hoja de papel
+    hoja.page_setup.fitToHeight = 0
+    hoja.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+
+
+# ---- una función por cada hoja de Excel (son las mismas 5 gráficas de Reportes) ----
+def excel_porcentajes(hoja, d):
+    poner_titulo(hoja, "Porcentajes", d)
+    edades = d["edades"]
+    menos80 = 0
+    de80a96 = 0
+    de100 = 0
+    for edad in edades:                                    # se cuenta cuántos residentes hay en cada grupo
+        if edad < 80:
+            menos80 = menos80 + 1
+        elif edad < 96:
+            de80a96 = de80a96 + 1
+        else:
+            de100 = de100 + 1
+    total = len(edades)
+    poner_subtitulo(hoja, 4, "Residentes por grupo de edad")
+    if total == 0:
+        hoja.cell(row=5, column=1, value="No hay residentes registrados.")
+        fila = 7
+    else:
+        filas = []
+        grupos = [("Menos de 80 años", menos80), ("80 a 96 años", de80a96), ("96 años o más", de100)]
+        for nombre, cantidad in grupos:
+            filas.append([nombre, cantidad, round(cantidad / total * 100, 1)])
+        fila = poner_tabla(hoja, 5, ["Grupo de edad", "Residentes", "Porcentaje (%)"], filas)
+        poner_grafico(hoja, "torta", "Residentes por grupo de edad", 5, fila - 1, "F4")
+        poner_fila(hoja, fila, ["Total", total, 100], True)
+        fila = fila + 3
+    # cobertura: en cuántos turnos de cada día están todas las personas requeridas
+    poner_subtitulo(hoja, fila, "Cobertura de turnos por día")
+    turnos = d["turnos"]
+    if len(turnos) == 0:
+        hoja.cell(row=fila + 1, column=1, value="No hay turnos registrados.")
+        return
+    filas = []
+    completos_total = 0
+    for j in range(7):
+        completos = 0
+        for i in range(len(turnos)):
+            if d["D"][i][j] >= d["B"][i][j]:               # D = asignadas, B = requeridas
+                completos = completos + 1
+        completos_total = completos_total + completos
+        filas.append([DIAS_LARGO[j].capitalize(), completos, round(completos / len(turnos) * 100, 1)])
+    fila = poner_tabla(hoja, fila + 1, ["Día", "Turnos completos", "Cobertura (%)"], filas)
+    celdas = len(turnos) * 7
+    poner_fila(hoja, fila, ["Semana", completos_total, round(completos_total / celdas * 100, 1)], True)
+
+
+def excel_matrices(hoja, d):
+    poner_titulo(hoja, "Matrices de turnos", d)
+    turnos = d["turnos"]
+    if len(turnos) == 0:
+        hoja.cell(row=4, column=1, value="No hay turnos registrados.")
+        return
+    fila = poner_matriz(hoja, 4, "Matriz B (personas requeridas)", "Turno", turnos, d["B"])
+    fila = poner_matriz(hoja, fila, "Matriz D (personas asignadas)", "Turno", turnos, d["D"])
+    fila = poner_matriz(hoja, fila, "Matriz A = D - B  (0 = completo, negativo = falta personal)", "Turno", turnos, d["A"])
+    poner_subtitulo(hoja, fila, "Turnos donde falta personal")
+    fila = fila + 1
+    faltas = 0
+    for i in range(len(turnos)):
+        for j in range(7):
+            if d["A"][i][j] < 0:
+                fecha = d["lunes"] + timedelta(days=j)
+                texto = DIAS_LARGO[j] + " " + fecha_bo(fecha) + ", " + turnos[i] + ": faltan " + str(-d["A"][i][j]) + " persona(s)"
+                hoja.cell(row=fila, column=1, value=texto)
+                fila = fila + 1
+                faltas = faltas + 1
+    if faltas == 0:
+        hoja.cell(row=fila, column=1, value="Todos los turnos tienen el personal requerido.")
+        fila = fila + 1
+    if len(d["nombres"]) == 0:
+        hoja.cell(row=fila + 1, column=1, value="No hay turnos asignados en esa semana (no hay matriz T).")
+    else:
+        poner_matriz(hoja, fila + 1, "Matriz T (1 = tiene turno ese día, 0 = no)", "Persona", d["nombres"], d["T"])
+
+
+def excel_horas(hoja, d):
+    poner_titulo(hoja, "Horas trabajadas", d)
+    nombres = d["nombres"]
+    totales = []                                           # horas de cada persona en la semana
+    for fila_h in d["H"]:
+        totales.append(sum(fila_h))
+    if len(nombres) == 0 or sum(totales) == 0:
+        hoja.cell(row=4, column=1, value="Todavía no hay asistencias con hora de salida en esta semana.")
+        return
+    fila = poner_matriz(hoja, 4, "Matriz H (horas realmente trabajadas, según la asistencia)", "Persona", nombres, d["H"])
+    poner_subtitulo(hoja, fila, "Horas trabajadas por persona en la semana")
+    filas = []
+    for k in range(len(nombres)):
+        filas.append([nombres[k], round(totales[k], 1)])
+    inicio = fila + 1
+    fila = poner_tabla(hoja, inicio, ["Persona", "Horas en la semana"], filas)
+    promedio = sum(totales) / len(totales)
+    poner_fila(hoja, fila, ["Promedio por persona", round(promedio, 1)], True)
+    poner_grafico(hoja, "barras", "Horas trabajadas por persona", inicio, fila - 1, "E" + str(inicio))
+
+
+def excel_derivada(hoja, d):
+    poner_titulo(hoja, "Promedio y derivada", d)
+    nombres = d["nombres"]
+    totales = []
+    for fila_h in d["H"]:
+        totales.append(sum(fila_h))
+    if len(nombres) == 0 or sum(totales) == 0:
+        hoja.cell(row=4, column=1, value="Todavía no hay asistencias con hora de salida en esta semana.")
+        return
+    n = len(nombres)
+    promedio = sum(totales) / n
+    hoja.cell(row=4, column=1, value="Promedio = " + str(round(sum(totales), 1)) + " ÷ " + str(n) + " = "
+              + str(round(promedio, 1)) + " horas por persona")
+    hoja.cell(row=5, column=1, value="f(h) = (h - promedio)²      f'(h) = 2·(h - promedio)      f'(h) = 0  →  h = promedio")
+    filas = []
+    for k in range(n):
+        h = totales[k]
+        diferencia = h - promedio                          # cuánto se aleja de la media
+        if diferencia > 0:
+            significado = "Trabaja más que el promedio"
+        elif diferencia < 0:
+            significado = "Trabaja menos que el promedio"
+        else:
+            significado = "Está en el promedio"
+        filas.append([nombres[k], round(h, 1), round(diferencia, 1), round(diferencia * diferencia, 1),
+                      round(2 * diferencia, 1), significado])
+    fila = poner_tabla(hoja, 7, ["Persona", "h (horas)", "h - promedio", "f(h)", "f'(h)", "Significado"], filas)
+    hoja.column_dimensions["F"].width = 32
+    # reparto más justo de los turnos entre las personas
+    turnos_total = 0                                       # total de turnos asignados (suma de la matriz T)
+    for fila_t in d["T"]:
+        turnos_total = turnos_total + sum(fila_t)
+    base = turnos_total // n                               # // = división entera
+    extra = turnos_total % n                               # % = lo que sobra de la división
+    if extra > 0:
+        texto = (str(extra) + " persona(s) con " + str(base + 1) + " turnos y " + str(n - extra)
+                 + " con " + str(base) + " turnos.")
+    else:
+        texto = "todas con " + str(base) + " turnos."
+    hoja.cell(row=fila + 1, column=1, value="Reparto más justo de " + str(turnos_total) + " turnos entre "
+              + str(n) + " personas: " + texto)
+
+
+def excel_donaciones(hoja, d):
+    poner_titulo(hoja, "Donaciones", d)
+    hoja["A2"] = "Hogar San Ramón - Donaciones del mes " + d["mes"].strftime("%m/%Y")
+    total = 0
+    for fuente, monto in d["donaciones"]:
+        total = total + float(monto)                       # float convierte el Decimal de MySQL en número
+    if total <= 0:
+        hoja.cell(row=4, column=1, value="No hay donaciones registradas en ese mes.")
+        return
+    filas = []
+    for fuente, monto in d["donaciones"]:
+        filas.append([fuente, round(float(monto), 2), round(float(monto) / total * 100, 1)])
+    fila = poner_tabla(hoja, 4, ["Fuente", "Monto (Bs)", "Porcentaje (%)"], filas)
+    poner_fila(hoja, fila, ["Total del mes", round(total, 2), 100], True)
+    for fila_monto in range(5, fila + 1):                  # los montos se ven con 2 decimales (300.00)
+        hoja.cell(row=fila_monto, column=2).number_format = "0.00"
+    poner_grafico(hoja, "torta", "Porcentaje por fuente (Bs)", 4, fila - 1, "F4")
+    hoja.cell(row=fila + 2, column=1, value="(las donaciones en especie se cuentan con su valor aproximado)")
+
+
+def excel_pagos(hoja, d):
+    poner_titulo(hoja, "Parte contable - Pago al personal (semanal y mensual)", d)
+    pagos = d["pagos"]
+    hoja["A2"] = ("Hogar San Ramón - 4 semanas, del " + fecha_bo(pagos["semanas"][0][0]) + " al "
+                  + fecha_bo(pagos["semanas"][-1][1]) + " (enfermeros/as y cuidadores/as)")
+    if len(pagos["personas"]) == 0:
+        hoja.cell(row=4, column=1, value="No hay enfermeros/as ni cuidadores/as registrados en Personal.")
+        return
+    titulos = ["Persona", "Cargo", "Horas de la semana", "Pago por hora (Bs)", "Sueldo base (Bs)",
+               "Extra dom/noche (Bs)", "Extra feriado (Bs)", "Total semana (Bs)"]
+    fila = 4
+    for k in range(SEMANAS_PAGO):                          # una tabla por cada semana
+        ini_sem, fin_sem = pagos["semanas"][k]
+        poner_subtitulo(hoja, fila, "SEMANA " + str(k + 1) + " (" + fecha_bo(ini_sem) + " al " + fecha_bo(fin_sem) + ")")
+        primera = fila + 1
+        filas = filas_semana(pagos, k)
+        fila = poner_tabla(hoja, primera, titulos, filas)
+        t = sumar_columnas(filas)
+        poner_fila(hoja, fila, ["TOTAL SEMANA " + str(k + 1), "", t[0], "", t[1], t[2], t[3], t[4]], True)
+        for fila_monto in range(primera + 1, fila + 1):    # los montos se ven con 2 decimales
+            for columna in (4, 5, 6, 7, 8):
+                hoja.cell(row=fila_monto, column=columna).number_format = "#,##0.00"
+        fila = fila + 3
+    # ---- resumen: suma de las 4 semanas ----
+    poner_subtitulo(hoja, fila, "RESUMEN: SUMA DE LAS 4 SEMANAS")
+    titulos2 = ["Persona", "Cargo", "Semana 1 (Bs)", "Semana 2 (Bs)", "Semana 3 (Bs)", "Semana 4 (Bs)",
+                "Horas del mes", "Total mes (Bs)"]
+    primera = fila + 1
+    resumen = resumen_mensual(pagos)
+    fila = poner_tabla(hoja, primera, titulos2, resumen)
+    tot = [0, 0, 0, 0, 0, 0]
+    for r in resumen:
+        for j in range(6):
+            tot[j] = tot[j] + r[2 + j]
+    poner_fila(hoja, fila, ["TOTAL", "", round(tot[0], 2), round(tot[1], 2), round(tot[2], 2), round(tot[3], 2),
+                            round(tot[4], 1), round(tot[5], 2)], True)
+    for fila_monto in range(primera + 1, fila + 1):
+        for columna in (3, 4, 5, 6, 8):
+            hoja.cell(row=fila_monto, column=columna).number_format = "#,##0.00"
+    hoja.cell(row=fila + 2, column=1, value="TOTAL PAGO MENSUAL (4 semanas): Bs " + bs(tot[5])).font = Font(bold=True, size=12)
+    notas = ["Sueldo base = horas de la semana × pago por hora (enfermeros/as Bs " + str(PAGO_ENFERMERO)
+             + ", cuidadores/as Bs " + str(PAGO_CUIDADOR) + ").",
+             "Se pagan dobles las horas de domingo, feriado y turno de noche (si coinciden dos casos, se paga una sola vez).",
+             "Extra = horas dobles × pago por hora.     Total semana = sueldo base + extras.",
+             "Total pago mensual = suma de las 4 semanas.     Solo cuentan las asistencias que ya tienen hora de salida."]
+    if d["feriados"] == "":
+        notas.append("Feriados: ninguno.")
+    else:
+        notas.append("Feriados: " + d["feriados"])
+    fila = fila + 4
+    for nota in notas:
+        hoja.cell(row=fila, column=1, value=nota)
+        fila = fila + 1
+    # espacio para las firmas cuando se imprime la planilla
+    hoja.cell(row=fila + 3, column=1, value="Elaborado por: ____________________")
+    hoja.cell(row=fila + 3, column=5, value="Revisado por: ____________________")
+
+
+def crear_excel_pagos(d, ruta):
+    # arma un archivo Excel con una sola hoja: los pagos de las 4 semanas y el total mensual (para imprimir solo la planilla)
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "Pagos"
+    excel_pagos(hoja, d)
+    ajustar_hoja(hoja, 22)
+    libro.save(ruta)
+
+
+def crear_excel(d, ruta):
+    # arma el archivo Excel con las 6 hojas y lo guarda en "ruta"
+    libro = Workbook()
+    hoja1 = libro.active                                   # el libro nuevo ya trae una hoja
+    hoja1.title = "Porcentajes"
+    hoja2 = libro.create_sheet("Matrices")
+    hoja3 = libro.create_sheet("Horas trabajadas")
+    hoja4 = libro.create_sheet("Promedio y derivada")
+    hoja5 = libro.create_sheet("Donaciones")
+    hoja6 = libro.create_sheet("Pagos")
+    excel_porcentajes(hoja1, d)
+    excel_matrices(hoja2, d)
+    excel_horas(hoja3, d)
+    excel_derivada(hoja4, d)
+    excel_donaciones(hoja5, d)
+    excel_pagos(hoja6, d)
+    for hoja in (hoja1, hoja2, hoja3, hoja4, hoja5):
+        ajustar_hoja(hoja)
+    ajustar_hoja(hoja6, 22)                                # la hoja de pagos tiene títulos más largos
+    hoja4.column_dimensions["F"].width = 32                # esta hoja tiene una columna de texto más ancha
+    libro.save(ruta)
+
+
+def datos_para_excel(ent_fecha, ent_req, ventana, texto_feriados):
+    # revisa la fecha y las personas por turno de la ventana de Reportes y lee los datos de la base de datos
+    # (incluye los pagos de las 4 semanas, que usan los feriados escritos en la ventana)
+    if not HAY_EXCEL:
+        messagebox.showwarning("Falta Excel", "Falta instalar la librería openpyxl.\n"
+                               "Abra el CMD y escriba:  pip install openpyxl", parent=ventana)
+        return None
+    f = fecha_valida(ent_fecha.get().strip())
+    if f is None:
+        messagebox.showwarning("Validación", "Fecha inválida. Use el formato AAAA-MM-DD.", parent=ventana)
+        return None
+    req = ent_req.get().strip()
+    if not req.isdigit() or int(req) < 1:
+        messagebox.showwarning("Validación", "Las personas por turno deben ser un número entero mayor a 0.",
+                               parent=ventana)
+        return None
+    try:
+        datos = leer_datos_mate(f, int(req))
+        datos["pagos"] = leer_pagos(datos["lunes"], texto_feriados)     # se agregan los pagos (4 semanas desde ese lunes)
+        datos["feriados"] = texto_feriados
+        return datos
+    except ValueError as e:                                # un feriado mal escrito
+        messagebox.showwarning("Validación", str(e), parent=ventana)
+        return None
+    except Exception as e:
+        mostrar_error(e)
+        return None
+
+
+def abrir_archivo(ruta, para_imprimir):
+    # abre el archivo con Excel, o lo manda directo a la impresora (esto funciona en Windows)
+    try:
+        if para_imprimir:
+            os.startfile(ruta, "print")
+        else:
+            os.startfile(ruta)
+    except (AttributeError, OSError):
+        messagebox.showinfo("Aviso", "No se pudo abrir el archivo automáticamente.\nEstá guardado en:\n" + ruta
+                            + "\nÁbralo con Excel y, para imprimir, presione Ctrl + P.")
+
+
 def abrir_reportes(padre, mate):
     # ventana de reportes: arriba la fecha, en medio un botón por cada campo de matemáticas, abajo la gráfica
     ventana_r = tk.Toplevel(padre)
-    ventana_r.title("Reportes - Matemáticas")
+    ventana_r.title("Reportes - Estadísticas")
     ventana_r.geometry("920x680")
 
     arriba = tk.Frame(ventana_r, padx=10, pady=8)
@@ -1133,7 +1811,7 @@ def abrir_reportes(padre, mate):
     tk.Label(arriba, text="Fecha de la semana (AAAA-MM-DD)").pack(side="left")
     ent_fecha = tk.Entry(arriba, width=12)
     ent_fecha.pack(side="left", padx=(5, 15))
-    ent_fecha.insert(0, mate["fecha"].get())               # se parte de lo que está escrito en la pestaña Matemáticas
+    ent_fecha.insert(0, mate["fecha"].get())               # se parte de lo que está escrito en la pestaña Estadísticas
     tk.Label(arriba, text="Personas requeridas por turno").pack(side="left")
     ent_req = tk.Entry(arriba, width=5)
     ent_req.pack(side="left", padx=5)
@@ -1144,7 +1822,7 @@ def abrir_reportes(padre, mate):
     centro = tk.Frame(ventana_r)
     centro.pack(fill="both", expand=True, padx=10, pady=8)
     lienzo = tk.Canvas(centro, width=ANCHO_G, height=ALTO_G, bg="white", highlightthickness=1,
-                       highlightbackground="#CCCCCC")
+                       highlightbackground=AZUL)
     barra = ttk.Scrollbar(centro, orient="vertical", command=lienzo.yview)
     lienzo.configure(yscrollcommand=barra.set)
     barra.pack(side="right", fill="y")
@@ -1179,6 +1857,90 @@ def abrir_reportes(padre, mate):
     for texto, pagina in lista:
         tk.Button(botones, text=texto, width=18, command=lambda p=pagina: dibujar(p)).pack(side="left", padx=3)
     tk.Button(botones, text="Actualizar", width=10, command=dibujar).pack(side="left", padx=(15, 3))
+    # ---- parte contable: pago al personal (la gráfica se dibuja con la función pagina_pagos) ----
+    def pagina_pagos_ventana(c, datos):
+        # pasa a pagina_pagos los feriados que están escritos en la caja de abajo
+        return pagina_pagos(c, datos, ent_feriados.get().strip())
+
+    def mostrar_pagos():
+        dibujar(pagina_pagos_ventana)                      # dibujar revisa la fecha, lee los datos y muestra la tabla
+
+    # ---- Excel: descargar e imprimir ----
+    # solo_pagos=False -> el reporte completo (6 hojas).  solo_pagos=True -> solo la hoja de pagos (4 semanas y total mensual)
+    def descargar(solo_pagos=False):
+        datos = datos_para_excel(ent_fecha, ent_req, ventana_r, ent_feriados.get().strip())
+        if datos is None:                                  # hubo un error o falta openpyxl
+            return
+        if solo_pagos:
+            nombre = "pagos_mensual_hogar_" + datos["lunes"].strftime("%d-%m-%Y") + ".xlsx"
+        else:
+            nombre = "reporte_hogar_" + datos["lunes"].strftime("%d-%m-%Y") + ".xlsx"
+        ruta = filedialog.asksaveasfilename(parent=ventana_r, title="Guardar reporte", initialfile=nombre,
+                                            defaultextension=".xlsx", filetypes=[("Archivo de Excel", "*.xlsx")])
+        if ruta == "":                                     # la persona cerró la ventana sin guardar
+            return
+        try:
+            if solo_pagos:
+                crear_excel_pagos(datos, ruta)
+            else:
+                crear_excel(datos, ruta)
+        except PermissionError:
+            messagebox.showerror("Error", "No se pudo guardar. Si ese archivo está abierto en Excel, ciérrelo "
+                                 "e intente otra vez.", parent=ventana_r)
+            return
+        except Exception as e:
+            messagebox.showerror("Error", "No se pudo crear el Excel: " + str(e), parent=ventana_r)
+            return
+        if messagebox.askyesno("Listo", "El reporte se guardó en:\n" + ruta + "\n\n¿Quiere abrirlo ahora?",
+                               parent=ventana_r):
+            abrir_archivo(ruta, False)
+
+    def imprimir(solo_pagos=False):
+        datos = datos_para_excel(ent_fecha, ent_req, ventana_r, ent_feriados.get().strip())
+        if datos is None:
+            return
+        if solo_pagos:
+            pregunta = "¿Mandar los pagos (4 semanas y total mensual) a la impresora?"
+            nombre = "pagos_hogar_"
+        else:
+            pregunta = "¿Mandar el reporte a la impresora?"
+            nombre = "reporte_hogar_"
+        if not messagebox.askyesno("Imprimir", pregunta, parent=ventana_r):
+            return
+        # el archivo se guarda en la carpeta temporal de la computadora, solo para imprimirlo
+        ruta = os.path.join(tempfile.gettempdir(), nombre + datetime.now().strftime("%H%M%S") + ".xlsx")
+        try:
+            if solo_pagos:
+                crear_excel_pagos(datos, ruta)
+            else:
+                crear_excel(datos, ruta)
+        except Exception as e:
+            messagebox.showerror("Error", "No se pudo crear el Excel: " + str(e), parent=ventana_r)
+            return
+        abrir_archivo(ruta, True)
+
+    def descargar_pagos():
+        descargar(True)
+
+    def imprimir_pagos():
+        imprimir(True)
+
+    fila_excel = tk.Frame(ventana_r, padx=10)
+    fila_excel.pack(fill="x", before=centro)               # before=centro: la fila queda arriba del cuadro de la gráfica
+    tk.Label(fila_excel, text="Reporte en Excel:").pack(side="left")
+    tk.Button(fila_excel, text="Descargar Excel", width=16, command=descargar).pack(side="left", padx=(8, 3))
+    tk.Button(fila_excel, text="Imprimir", width=10, command=imprimir).pack(side="left", padx=3)
+
+    fila_pagos = tk.Frame(ventana_r, padx=10)
+    fila_pagos.pack(fill="x", before=centro)
+    tk.Label(fila_pagos, text="Parte contable (4 semanas desde la fecha):").pack(side="left")
+    tk.Button(fila_pagos, text="Pagos del personal", width=16, command=mostrar_pagos).pack(side="left", padx=(8, 8))
+    tk.Label(fila_pagos, text="Feriados (MM-DD, coma):").pack(side="left")
+    ent_feriados = tk.Entry(fila_pagos, width=14)          # ejemplo: 12-25, 01-01
+    ent_feriados.pack(side="left", padx=(4, 8))
+    tk.Button(fila_pagos, text="Descargar pagos", width=15, command=descargar_pagos).pack(side="left", padx=3)
+    tk.Button(fila_pagos, text="Imprimir pagos", width=13, command=imprimir_pagos).pack(side="left", padx=3)
+
     dibujar()                                              # al abrir, se muestran los porcentajes
 
 
@@ -1214,6 +1976,7 @@ def login():
 # ============================================================
 def abrir_principal(id_personal):
     ventana = tk.Tk()
+    pintar(ventana)
     ventana.title("Hogar San Ramón")
     cuaderno = ttk.Notebook(ventana)                       # el cuaderno contiene todas las pestañas
     cuaderno.pack(padx=20, pady=20)
@@ -1382,15 +2145,14 @@ def abrir_principal(id_personal):
 
     mate = crear_pestana_matematicas(cuaderno)
 
-    # botón Reportes: siempre visible debajo de las pestañas; abre las gráficas de matemáticas
-    tk.Button(ventana, text="Reportes", width=14, command=lambda: abrir_reportes(ventana, mate)).pack(pady=(0, 15))
+    # el botón Reportes está SOLO dentro de la pestaña Estadísticas (ver crear_pestana_matematicas)
 
     def al_cambiar_pestana(evento):
         # al cambiar de pestaña se vuelven a leer sus datos (así las listas desplegables siempre están al día)
         nombre = cuaderno.tab(cuaderno.select(), "text")
         if nombre in modulos:
             refrescar(modulos[nombre])
-        elif nombre == "Matemáticas":
+        elif nombre == "Estadísticas":
             calcular_matematicas(mate)
     cuaderno.bind("<<NotebookTabChanged>>", al_cambiar_pestana)
 
@@ -1401,9 +2163,10 @@ def abrir_principal(id_personal):
 # ============================================================
 # VENTANA DE LOGIN (es lo primero que se ve al ejecutar el programa)
 # ============================================================
-FONDO = "#F4F4F4"                                          # color de fondo (una sola variable para todo)
+FONDO = BEBE                                          # color de fondo (una sola variable para todo)
 
 ventana_login = tk.Tk()
+pintar(ventana_login)
 ventana_login.title("Hogar San Ramón")
 ventana_login.geometry("900x600")
 ventana_login.configure(bg=FONDO)
@@ -1423,7 +2186,7 @@ except tk.TclError:
 # Títulos
 tk.Label(contenedor, text="Hogar San Ramón", font=("Segoe UI", 24), bg=FONDO).pack()
 tk.Label(contenedor, text="Casa de albergue de abuelitos y abuelitas",
-         font=("Segoe UI", 15), bg=FONDO, fg="#666666").pack(pady=(0, 25))
+         font=("Segoe UI", 15), bg=FONDO, fg=AZUL).pack(pady=(0, 25))
 
 # Usuario y contraseña (show="*" oculta lo que se escribe)
 tk.Label(contenedor, text="Usuario", bg=FONDO).pack(anchor="w")

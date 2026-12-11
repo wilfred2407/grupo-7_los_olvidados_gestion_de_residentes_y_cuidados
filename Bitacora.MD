@@ -84,3 +84,6 @@ Se agrego la tabla de asignación de turnos y también se hizo la validación de
 
 # 04-12-2026
 el día de hoy se dividió la parte de matemáticas con los reportes así ver también los cálculos del porcentaje y demás. se cambio en los residentes la parte de extensión de los ci para que puedan poner así es opcional se modifico la parte de la imagen del login que anteriormente se venia realizando y hoy lo añadimos como tal y se modifico las partes del programa y base de datos. así se quedo con el programa y base de datos conectado y ya con imagen en el login ósea la cara del software nuevas ventanas de donación y asignación y con la parte de reportes. 
+
+# 10-12-2026
+el día de hoy realizamos las correcciones finales al programa la parte de matemática lo cambiamos de nombre y le colocamos estadística también realizamos las ultimas pruebas con la parte de reportes para ver si todo cuadre y también realizamos la conexión de la hoja de Excel con el sistema con la parte de reportes y ultimo le colocamos colocare a la ventanas colocamos en el fondo el color celeste cada pestaña tiene color azul asa para que el programa sea presentable y lo probamos todo el programa y fue un éxito ya no resulto errores 
